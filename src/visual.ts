@@ -547,6 +547,7 @@ export class DotPlot implements IVisual {
 
             const behaviorOptions: DotplotBehaviorOptions = {
                 columns: dotGroupSelection,
+                xAxis: this.xAxisSelection,
                 xAxisTicks: this.xAxisSelection.selectAll<SVGGElement, number>(`g${DotPlot.TickSelector.selectorName}`),
                 clearCatcher: this.clearCatcher,
                 isHighContrastMode: this.colorHelper.isHighContrast,
@@ -722,7 +723,9 @@ export class DotPlot implements IVisual {
         const dotRects: DOMRect[] = this.dotPlot
             .selectAll<SVGGElement, DotPlotDataGroup>(DotPlot.PlotGroupSelector.selectorName)
             .nodes()
-            .map((group: SVGGElement) => group.getBoundingClientRect());
+            .map((group: SVGGElement) => group.getBoundingClientRect())
+            // A column without dots has an empty box that must not count as an obstacle.
+            .filter((rect: DOMRect) => rect.width > 0 && rect.height > 0);
 
         const overlappingLabels: SVGTextElement[] = labels.nodes().filter((label: SVGTextElement) => {
             const labelRect: DOMRect = label.getBoundingClientRect();

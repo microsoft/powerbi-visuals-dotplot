@@ -142,6 +142,26 @@ describe("DotPlot", () => {
             expect(event.defaultPrevented).toBeTrue();
         });
 
+        it("xAxis title and domain line open the empty context menu", () => {
+            const selectionManager = visualBuilder.visualHost.createSelectionManager();
+            const showContextMenuSpy = spyOn(selectionManager, "showContextMenu").and.callThrough();
+            dataView.metadata.objects = { categoryAxis: { show: true, showAxisTitle: true } };
+            visualBuilder.updateFlushAllD3Transitions(dataView);
+
+            const targets: Element[] = [visualBuilder.xAxisLabel!, visualBuilder.xAxis!.querySelector("path.domain")!];
+
+            targets.forEach((target: Element) => {
+                showContextMenuSpy.calls.reset();
+                const event = new MouseEvent("contextmenu", { bubbles: true, cancelable: true });
+
+                target.dispatchEvent(event);
+
+                expect(showContextMenuSpy).toHaveBeenCalledTimes(1);
+                expect(showContextMenuSpy.calls.mostRecent().args[0]).toEqual({ measures: [], dataMap: {} });
+                expect(event.defaultPrevented).toBeTrue();
+            });
+        });
+
         it("should correctly render duplicates in categories", done => {
             dataView.categorical!.categories![0].values[1] =
                 dataView.categorical!.categories![0].values[0];

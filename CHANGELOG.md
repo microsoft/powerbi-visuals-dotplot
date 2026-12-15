@@ -1,6 +1,7 @@
 ## 2.1.4.0
 * Fixed X-axis category labels overlapping after the visual is resized
 * Fixed the browser context menu appearing when right-clicking X-axis categories
+* Fixed the browser context menu appearing when right-clicking the X-axis title or axis line
 * Fixed data labels overlapping dots in neighboring columns
 * Added a tooltip with the full category name to truncated X-axis labels
 
