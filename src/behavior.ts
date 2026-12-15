@@ -58,11 +58,14 @@ export interface DotplotBehaviorOptions {
 }
 
 export class DotplotBehavior {
-    private static EmptySelection = {
-        "measures": [],
-        "dataMap": {
-        }
-    };
+    // A fresh object per call, so a host-side mutation can't leak into later context menus.
+    private static createEmptySelection() {
+        return {
+            "measures": [],
+            "dataMap": {
+            }
+        };
+    }
     private selectionManager: ISelectionManager;
     private options: DotplotBehaviorOptions;
 
@@ -118,7 +121,7 @@ export class DotplotBehavior {
 
             const dataPoint: DotPlotDataGroup | undefined = this.options.dataPoints[index];
 
-            this.selectionManager.showContextMenu(dataPoint ? dataPoint.identity : DotplotBehavior.EmptySelection, {
+            this.selectionManager.showContextMenu(dataPoint ? dataPoint.identity : DotplotBehavior.createEmptySelection(), {
                 x: event.clientX,
                 y: event.clientY
             });
@@ -128,7 +131,7 @@ export class DotplotBehavior {
         this.options.xAxis.on("contextmenu", (event: MouseEvent) => {
             event.preventDefault();
             event.stopPropagation();
-            this.selectionManager.showContextMenu(DotplotBehavior.EmptySelection, {
+            this.selectionManager.showContextMenu(DotplotBehavior.createEmptySelection(), {
                 x: event.clientX,
                 y: event.clientY
             });
@@ -136,7 +139,7 @@ export class DotplotBehavior {
 
         this.options.clearCatcher.on("contextmenu", (event: MouseEvent) => {
             event.preventDefault();
-            this.selectionManager.showContextMenu(DotplotBehavior.EmptySelection, {
+            this.selectionManager.showContextMenu(DotplotBehavior.createEmptySelection(), {
                 x: event.clientX,
                 y: event.clientY
             });

@@ -618,6 +618,44 @@ describe("DotPlot", () => {
                 });
             });
 
+            it("vertical labels do not overlap dots when stack heights are uneven", () => {
+                const geometryTolerance: number = 0.5;
+                visualBuilder = new DotPlotBuilder(400, 300);
+                defaultDataViewBuilder.valuesValue = DotPlotData.UnevenStackValues;
+                dataView = defaultDataViewBuilder.getDataView();
+                dataView.metadata.objects = {
+                    dataPoint: {
+                        radius: 15
+                    },
+                    labels: {
+                        show: true,
+                        fontSize: 15,
+                        labelDisplayUnits: 1,
+                        labelPrecision: 5,
+                        orientation: DotPlotLabelsOrientation.Vertical
+                    }
+                };
+
+                visualBuilder.updateFlushAllD3Transitions(dataView);
+
+                const labels: SVGTextElement[] = visualBuilder.dataLabels;
+                const dots: SVGCircleElement[] = Array.from(visualBuilder.dotGroups)
+                    .flatMap((group: SVGGElement) => Array.from(group.querySelectorAll("circle")));
+                expect(labels.length).toBe(10);
+                expect(dots.length).toBeGreaterThan(0);
+                labels.forEach((element: SVGTextElement) => {
+                    const labelRect: DOMRect = element.getBoundingClientRect();
+                    dots.forEach((dot: SVGCircleElement) => {
+                        const dotRect: DOMRect = dot.getBoundingClientRect();
+                        const overlaps: boolean = labelRect.left < dotRect.right - geometryTolerance
+                            && labelRect.right > dotRect.left + geometryTolerance
+                            && labelRect.top < dotRect.bottom - geometryTolerance
+                            && labelRect.bottom > dotRect.top + geometryTolerance;
+                        expect(overlaps).toBeFalse();
+                    });
+                });
+            });
+
             const orientations: DotPlotLabelsOrientation[] = [DotPlotLabelsOrientation.Horizontal, DotPlotLabelsOrientation.Vertical];
             const radii: number[] = [1, 5, 10, 15];
             const fontSize: number[] = [8, 12, 16];
