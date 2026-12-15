@@ -1,3 +1,11 @@
+## 2.1.4.0
+* Fixed X-axis category labels overlapping after the visual is resized
+* Fixed the browser context menu appearing when right-clicking X-axis categories
+* Fixed the browser context menu appearing when right-clicking the X-axis title or axis line
+* Fixed data labels overlapping dots in neighboring columns
+* Added a tooltip with the full category name to truncated X-axis labels
+* Hidden X-axis category labels no longer render empty tooltips
+
 ## 2.1.3.0
 * Removed an unused `tooltips` data role reference from capabilities
 * Updated CI workflows (trigger on default branch, refreshed action versions, Node 20/22, npm cache, concurrency)

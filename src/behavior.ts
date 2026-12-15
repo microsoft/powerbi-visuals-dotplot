@@ -48,6 +48,8 @@ export interface SelectableDataPoint extends BaseDataPoint {
 export interface DotplotBehaviorOptions {
     dataPoints: DotPlotDataGroup[];
     columns: d3Selection<SVGGElement, DotPlotDataGroup, any, any>;
+    xAxis: d3Selection<SVGGElement, unknown, any, any>;
+    xAxisTicks: d3Selection<SVGGElement, number, any, any>;
     clearCatcher: d3Selection<any, any, any, any>;
     isHighContrastMode: boolean;
     hasHighlights: boolean;
@@ -56,6 +58,14 @@ export interface DotplotBehaviorOptions {
 }
 
 export class DotplotBehavior {
+    // A fresh object per call, so a host-side mutation can't leak into later context menus.
+    private static createEmptySelection() {
+        return {
+            "measures": [],
+            "dataMap": {
+            }
+        };
+    }
     private selectionManager: ISelectionManager;
     private options: DotplotBehaviorOptions;
 
@@ -105,14 +115,31 @@ export class DotplotBehavior {
             });
         });
 
+        this.options.xAxisTicks.on("contextmenu", (event: MouseEvent, index: number) => {
+            event.preventDefault();
+            event.stopPropagation();
+
+            const dataPoint: DotPlotDataGroup | undefined = this.options.dataPoints[index];
+
+            this.selectionManager.showContextMenu(dataPoint ? dataPoint.identity : DotplotBehavior.createEmptySelection(), {
+                x: event.clientX,
+                y: event.clientY
+            });
+        });
+
+        // Covers the axis title and domain line, which sit outside the clear catcher.
+        this.options.xAxis.on("contextmenu", (event: MouseEvent) => {
+            event.preventDefault();
+            event.stopPropagation();
+            this.selectionManager.showContextMenu(DotplotBehavior.createEmptySelection(), {
+                x: event.clientX,
+                y: event.clientY
+            });
+        });
+
         this.options.clearCatcher.on("contextmenu", (event: MouseEvent) => {
             event.preventDefault();
-            const emptySelection = {
-                "measures": [],
-                "dataMap": {
-                }
-            };
-            this.selectionManager.showContextMenu(emptySelection, {
+            this.selectionManager.showContextMenu(DotplotBehavior.createEmptySelection(), {
                 x: event.clientX,
                 y: event.clientY
             });

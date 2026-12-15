@@ -19,7 +19,8 @@ concurrency:
 jobs:
   build:
 
-    runs-on: ubuntu-latest
+    # Pinned: ubuntu-latest (26.04) is not supported by the Playwright version used for tests.
+    runs-on: ubuntu-24.04
 
     strategy:
       matrix:
